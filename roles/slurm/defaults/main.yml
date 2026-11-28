@@ -63,6 +63,19 @@ slurm_default_config:
 
   RebootProgram: /usr/sbin/reboot
 
+# cgroup.conf options, merged over slurm_default_cgroup_config. Set a key to
+# null or "omit" to remove it, e.g. MinRAMSpace: 256 (MiB) so a small job
+# can't OOM-kill its own slurmstepd processes.
+slurm_cgroup_config: {}
+
+slurm_default_cgroup_config:
+  ConstrainCores: "yes"
+  ConstrainRAMSpace: "yes"
+  ConstrainSwapSpace: "no"
+  AllowedSwapSpace: 0
+  ConstrainDevices: "yes"
+  CgroupPlugin: autodetect
+
 slurm_service_enabled: true
 slurm_service_started: "{{ slurm_service_enabled }}"
 

@@ -5,6 +5,11 @@ clip.hpc Release Notes
 .. contents:: Topics
 
 
+v3.25.0
+=======
+- slurm: New variable ``slurm_cgroup_config`` (default ``{}``) sets ``cgroup.conf`` options, merged over ``slurm_default_cgroup_config`` (the previous fixed content, so ``cgroup.conf`` doesn't change unless it is set). Use it to set ``MinRAMSpace`` above the memory of a job's ``slurmstepd`` processes (about 150 MiB for batch and extern with Slurm 26.05). With the 30 MiB Slurm default, a job with a small ``--mem`` can OOM-kill its own stepds, and its processes then stay on the node after the job ends
+- slurm: Run ``scontrol reconfigure`` when ``cgroup.conf`` changes, so configless nodes get the new file
+
 v3.24.0
 =======
 - rocev2: **Breaking:** Only reboot after changing the MLX firmware (LLDP DCBX) settings with ``rocev2_reboot: true`` (new variable, default ``false``). The role rebooted the host right away, on every affected host of the play at once, and a check-mode run didn't show it. Without ``rocev2_reboot``, the role now sets the fact ``rocev2_reboot_required``, adds a line to ``/run/reboot-required`` and prints the devices and settings it changed, so the caller can reboot through its own path, such as ``scontrol reboot ASAP``. In check mode it prints the settings it would change and that they need a reboot. Set ``rocev2_reboot: true`` to keep the automatic reboot

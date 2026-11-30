@@ -125,6 +125,8 @@
     owner: root
     group: root
     backup: true
+  notify:
+    - Reconfigure slurmctld
 
 - name: control | Configure powersaving
   ansible.builtin.import_tasks: powersave.yml

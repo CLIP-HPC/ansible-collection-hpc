@@ -2,9 +2,8 @@
 #
 # Slurm cgroup support configuration file
 #
-ConstrainCores=yes
-ConstrainRAMSpace=yes
-ConstrainSwapSpace=no
-AllowedSwapSpace=0
-ConstrainDevices=yes
-CgroupPlugin=autodetect
+{% for k, v in slurm_default_cgroup_config | combine(slurm_cgroup_config) | items %}
+{%  if v is not none and v != "omit" %}{# allow removing items using setting key: null or "omit" #}
+{{ k }}={{ ('yes' if v else 'no') if v is boolean else v }}
+{%  endif %}
+{% endfor %}

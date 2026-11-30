@@ -97,6 +97,29 @@ If other plays also manage a custom profile, set `slurm_authselect_profile` to i
 which runs first. Templates copied from the base profile no longer follow updates of the `authselect` package.
 Local accounts skip `pam_slurm_adopt` through `pam_localuser` in the account stack; the role leaves that as is.
 
+cgroup.conf
+-----------
+
+`slurm_cgroup_config` (default `{}`) sets `cgroup.conf` options. It is merged over `slurm_default_cgroup_config`,
+which holds the role's defaults (`ConstrainCores`, `ConstrainRAMSpace`, `ConstrainDevices`, no swap,
+`CgroupPlugin=autodetect`), and each key is written as `Key=value`. Booleans are written as `yes` or `no`; set a
+key to `null` or `"omit"` to leave it out of the file.
+
+Set `MinRAMSpace` (MiB) above the memory of a job's `slurmstepd` processes:
+
+    slurm_cgroup_config:
+      MinRAMSpace: 256
+
+`MinRAMSpace` is the lower bound for the job and step `memory.max`; the Slurm default is 30 MiB. With Slurm 26.05
+on cgroup v2 each `slurmstepd` uses about 75 MiB, and the batch and extern stepd are charged to the job's memory
+cgroup. In a job with a smaller limit, e.g. `--mem=50M`, the cgroup OOM killer picks a stepd first despite its
+`oom_score_adj` of -999. Without its stepds the job is never cleaned up: it ends as TIMEOUT and its remaining
+processes stay on the node. `MinRAMSpace` only raises `memory.max`; the job's memory request, scheduling and
+accounting don't change.
+
+The controller serves `cgroup.conf` to the nodes in configless mode, so a change runs `scontrol reconfigure`. The
+new values only apply to jobs that start afterwards.
+
 Database data directory
 -----------------------
 

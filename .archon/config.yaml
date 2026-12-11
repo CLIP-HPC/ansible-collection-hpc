@@ -1,5 +1,0 @@
----
-# Archon project config. Model tiers and providers stay in each operator's
-# ~/.archon/config.yaml.
-worktree:
-  baseBranch: main

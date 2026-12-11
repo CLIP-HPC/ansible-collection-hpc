@@ -27,16 +27,6 @@
 - Project-local docs (this file, `.github/instructions/*.instructions.md`) are the project-specific policy authority: where a project-local rule is more specific than or differs from the agency skills, the project-local rule wins.
 - When writing RFC or infrastructure documentation for changes here, prioritise reading playbooks, roles, and inventory files for technical detail.
 
-## Archon factory runs
-
-Issues a code owner opens are triaged, built and delivered as pull requests by Archon's SDLC queues, without a developer in the session. Setup and operation are in [`.archon/README.md`](.archon/README.md). A run that Archon started (it has `ARTIFACTS_DIR` set and works on an issue's item) follows this document with these differences:
-
-- **Confirmations.** The answers in [`.archon/sdlc/policy/rulings.md`](.archon/sdlc/policy/rulings.md) replace the confirmations of "Required routing": the run asks for no branch name, ticket number or confirmation before it commits, pushes to its own branch or opens a draft pull request. Merging, tagging, releasing, and the `galaxy.yml` version and `CHANGELOG.rst` entry of a change still need a maintainer.
-- **Checks before a push.** [`.archon/engineering.md`](.archon/engineering.md) names the Molecule scenarios to run and the ones left to CI.
-- **Logs.** Molecule logs go to `$ARTIFACTS_DIR`, not `/tmp`.
-
-Sessions with a developer present are not factory runs and follow the rest of this document unchanged.
-
 <!-- agency:managed:start source=templates/ansible/AGENTS.md.tmpl -->
 ## Required routing
 

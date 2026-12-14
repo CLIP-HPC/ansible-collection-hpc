@@ -5,6 +5,12 @@
   hosts: cluster_batch
   become: true
   tasks:
+    # The side_effect run includes the role with packages before this play,
+    # and set_fact persists for the run; packages.yml would append to it.
+    - name: Reset the package list
+      ansible.builtin.set_fact:
+        slurm_pkglist: []
+
     - name: Run install.yml without the package tasks
       ansible.builtin.include_role:
         name: clip.hpc.slurm
@@ -15,7 +21,7 @@
     - name: Verify the package tasks were skipped
       ansible.builtin.assert:
         that:
-          - slurm_pkglist is not defined
+          - slurm_pkglist | length == 0
         fail_msg: "packages.yml ran although slurm_install_packages is false"
 
     # converge already wrote the fact, so check that the probe itself ran

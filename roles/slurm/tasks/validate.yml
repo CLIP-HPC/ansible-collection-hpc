@@ -8,9 +8,9 @@
     that:
       - slurm_cluster_name is defined
       - slurm_cluster_name != ''
-      - slurm_munge_key is defined
-      - slurm_munge_key != ''
-      - not (slurm_rest_enable | bool) or (slurm_rest_jwt_key is defined and slurm_rest_jwt_key and slurm_rest_jwt_key != '')
+      # Each key is read once: it may be a secret lookup (e.g. Key Vault).
+      - slurm_munge_key | default('', true) | length > 0
+      - not (slurm_rest_enable | bool) or (slurm_rest_jwt_key | default('', true) | length > 0)
     fail_msg: slurm role variables not correctly defined, see detail above
 
 - name: validate | Check lua JobSubmitPlugins has script configured

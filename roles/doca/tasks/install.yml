@@ -1,7 +1,9 @@
 ---
 - name: install | Include repo.yml
   ansible.builtin.include_tasks: repo.yml
-  when: doca_use_upstream_repo | bool
+  when:
+    - doca_install_packages | bool
+    - doca_use_upstream_repo | bool
 
 - name: Install DKMS and kernel development packages
   ansible.builtin.dnf:
@@ -13,6 +15,7 @@
       - mokutil
     state: present
   become: true
+  when: doca_install_packages | bool
 
 
 - name: install | Install DOCA packages
@@ -20,11 +23,12 @@
     name: "{{ doca_profile }}"
   register: _doca_install
   notify: Reboot machine
+  when: doca_install_packages | bool
 
 # The new kernel modules are only loaded after a reboot.
 - name: install | Record whether the DOCA packages need a reboot
   ansible.builtin.set_fact:
-    doca_reboot_required: "{{ _doca_install is changed }}"
+    doca_reboot_required: "{{ _doca_install | default({}) is changed }}"
 
 - name: install | Report that the DOCA packages need a reboot
   ansible.builtin.debug:

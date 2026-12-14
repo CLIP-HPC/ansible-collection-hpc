@@ -10,6 +10,7 @@ This role configured NVIDIA DOCA driver for the NVIDIA/Mellanox NICs
 - `doca_profile`: Optional. Name of [profile](https://docs.nvidia.com/doca/sdk/nvidia+doca+profiles/index.html) defining subset of DOCA to install. Default is `doca-ofed`.
 - `doca_repo_url`: Optional. URL of DOCA repository. Default is appropriate upstream public repository for DOCA version, distro version and architecture.
 - `doca_use_upstream_repo`: Optional. Whether to configure the upstream DOCA repositories or assume that they are avaialble through other means (pulp, Satellite). Default: true
+- `doca_install_packages`: Optional. Whether to configure the DOCA repo and install the DOCA, DKMS and kernel development packages. Set to `false` on hosts whose image already has them: the role then makes no package manager call, sets `doca_reboot_required` to `false` and doesn't reboot. Default: `true`.
 - `doca_reboot`: Optional. Reboot the host right after the DOCA packages are installed, so the new drivers are loaded. Default: `false`.
 
 ## Reboot

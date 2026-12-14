@@ -33,12 +33,14 @@
 
 - name: Configure BeeGFS repos
   ansible.builtin.import_tasks: repos.yml
-  when: beegfs_add_repos | bool
+  when:
+    - beegfs_install_packages | bool
+    - beegfs_add_repos | bool
   tags: ["beegfs", "repos"]
 
 - name: Stop and delete server and client service
   when: (beegfs_force_format | bool) or
-        (beegfs_package_action | lower == "latest")
+        (beegfs_install_packages | bool and beegfs_package_action | lower == "latest")
   become: true
   block:
     - name: Unmount beegfs file system

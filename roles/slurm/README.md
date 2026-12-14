@@ -23,6 +23,11 @@ This Ansible role is used to have a fully functional SLURM Cluster
 * `batch`: whether to enable compute nodes
 * `runtime`: whether to enable SLURM runtime
 
+`slurm_install_packages`: whether to create the slurm user and group, set the version locks and install the
+packages (`tasks/packages.yml`). Default: `true`. Set it to `false` on hosts whose image already has them, for
+example at first boot from an image built with `tasks_from: install.yml`: the role then makes no package manager
+call. The node tasks of `install.yml` (the slurmd topology probe and its local fact) run either way.
+
 Partitions and slices
 ---------------------
 

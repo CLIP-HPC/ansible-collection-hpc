@@ -85,6 +85,11 @@ beegfs_distro_vars:
       - "libibverbs-dev"
       - "libbeegfs-ib"
 
+# Configure the BeeGFS repo and install the BeeGFS and RDMA packages. Set to
+# false on hosts whose image already has them: the role then makes no package
+# manager call (beegfs_add_repos and beegfs_update have no effect).
+beegfs_install_packages: true
+
 # BeeGFS repo
 beegfs_add_repos: true
 beegfs_repo_url: "{{ beegfs_distro_vars[ansible_os_family]['beegfs_repo_url'] }}"

@@ -79,7 +79,9 @@
   ansible.builtin.set_fact:
     beegfs_pkglist: "{{ beegfs_pkglist | default([]) + [item.value] }}"
   loop: "{{ beegfs_packages | dict2items }}"
-  when: (beegfs_enable.get(item.key, false))
+  when:
+    - beegfs_install_packages | bool
+    - beegfs_enable.get(item.key, false)
 
 - name: install | Install required beegfs packages
   become: true
@@ -88,7 +90,9 @@
     name: "{{ beegfs_pkglist | flatten | reject('eq', '') | unique }}"
     state: "{{ beegfs_package_action }}"
     install_weak_deps: false # avoids getting recommended packages
-  when: beegfs_pkglist | length > 0
+  when:
+    - beegfs_install_packages | bool
+    - beegfs_pkglist | default([]) | length > 0
 
 - name: install | Install RDMA packages
   become: true
@@ -96,4 +100,6 @@
   ansible.builtin.package:
     name: "{{ beegfs_distro_vars[ansible_os_family]['rdma_dev_pkgs'] }}"
     state: "{{ beegfs_package_action }}"
-  when: beegfs_rdma | bool
+  when:
+    - beegfs_install_packages | bool
+    - beegfs_rdma | bool

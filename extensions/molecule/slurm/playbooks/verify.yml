@@ -40,6 +40,9 @@
   ansible.builtin.import_playbook: tests/test_db.yml
 
 
+- name: Import install packages test playbook
+  ansible.builtin.import_playbook: tests/test_install_packages.yml
+
 - name: Import Runtime test playbook
   ansible.builtin.import_playbook: tests/test_runtime.yml
 

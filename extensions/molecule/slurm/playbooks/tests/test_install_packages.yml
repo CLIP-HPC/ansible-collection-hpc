@@ -1,0 +1,34 @@
+---
+# Hosts whose image has the packages (here: from converge) run install.yml
+# without its package tasks.
+- name: Test SLURM install.yml with slurm_install_packages false
+  hosts: cluster_batch
+  become: true
+  tasks:
+    # The side_effect run includes the role with packages before this play,
+    # and set_fact persists for the run; packages.yml would append to it.
+    - name: Reset the package list
+      ansible.builtin.set_fact:
+        slurm_pkglist: []
+
+    - name: Run install.yml without the package tasks
+      ansible.builtin.include_role:
+        name: clip.hpc.slurm
+        tasks_from: install.yml
+      vars:
+        slurm_install_packages: false
+
+    - name: Verify the package tasks were skipped
+      ansible.builtin.assert:
+        that:
+          - slurm_pkglist | length == 0
+        fail_msg: "packages.yml ran although slurm_install_packages is false"
+
+    # converge already wrote the fact, so check that the probe itself ran
+    - name: Verify the slurmd topology probe still ran
+      ansible.builtin.assert:
+        that:
+          - slurm_slurmd_topology_probe is defined
+          - slurm_slurmd_topology_probe is not skipped
+          - ansible_local.slurmd_topology is defined
+        fail_msg: "install.yml skipped the slurmd topology probe"

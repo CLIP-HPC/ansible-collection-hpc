@@ -21,3 +21,9 @@ argument_specs:
         type: bool
         description: Whether to use the upstream DOCA repo
         default: true
+      doca_install_packages:
+        type: bool
+        description: >
+          Whether to configure the DOCA repo and install the packages. Set to false on hosts whose
+          image already has them; the role then makes no package manager call.
+        default: true

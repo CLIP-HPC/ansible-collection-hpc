@@ -11,10 +11,19 @@
     - Restart slurmd service
 
 
-- name: slurmd | Ensure slurmd state
+- name: slurmd | Ensure slurmd enablement
   tags:
     - slurmd
   ansible.builtin.service:
     name: slurmd
     enabled: "{{ slurm_service_enabled | bool }}"
+
+# Separate from the enablement: when this starts slurmd, it reads the
+# sysconfig above, and the Restart slurmd service handler is skipped.
+- name: slurmd | Ensure slurmd state
+  tags:
+    - slurmd
+  ansible.builtin.service:
+    name: slurmd
     state: "{{ 'started' if slurm_service_started | bool else 'stopped' }}"
+  register: slurm_slurmd_state

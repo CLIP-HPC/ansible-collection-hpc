@@ -5,6 +5,15 @@ clip.hpc Release Notes
 .. contents:: Topics
 
 
+v3.26.0
+=======
+- slurm: New variable ``slurm_install_packages`` (default ``true``). Set to ``false`` on hosts whose image already has the packages, such as a first boot from an image built with ``tasks_from: install.yml``: the role then skips the slurm user and group, the ``libjwt`` version lock and the package tasks, and makes no ``dnf`` call of its own; on the database host (``slurm_enable.database``), ``geerlingguy.mysql`` still installs MariaDB. These tasks moved from ``install.yml`` to ``packages.yml``; ``install.yml`` stays the entry point for the image build and keeps the slurmd topology probe and its local fact
+- slurm: Start ``slurmd`` without restarting it right after: when ``Ensure slurmd state`` starts ``slurmd``, the ``Restart slurmd service`` handler is skipped, since ``slurmd`` already read the new ``/etc/sysconfig/slurmd``. Enabling ``slurmd`` is now a task of its own
+- slurm: ``validate`` reads ``slurm_munge_key`` and ``slurm_rest_jwt_key`` once each, instead of up to three times, since each read can be a secret lookup. A ``slurm_munge_key`` set to null now fails the check
+- beegfs: New variable ``beegfs_install_packages`` (default ``true``). Set to ``false`` on hosts whose image already has the packages: the role then skips the repo, the BeeGFS and the RDMA package tasks, and ``beegfs_update`` no longer stops the services
+- doca: New variable ``doca_install_packages`` (default ``true``). Set to ``false`` on hosts whose image already has the packages: the role then skips the repo and the package tasks and requires no reboot
+- smartctl_exporter: The service task and the restart handler no longer need the ``smartctl_exporter_unit_file`` result of ``install.yml``, so ``tasks_from: configure.yml`` works on its own. With ``smartctl_exporter_install_smartmontools: false`` the role makes no package manager call
+
 v3.25.0
 =======
 - slurm: New variable ``slurm_cgroup_config`` (default ``{}``) sets ``cgroup.conf`` options, merged over ``slurm_default_cgroup_config`` (the previous fixed content, so ``cgroup.conf`` doesn't change unless it is set). Use it to set ``MinRAMSpace`` above the memory of a job's ``slurmstepd`` processes (about 150 MiB for batch and extern with Slurm 26.05). With the 30 MiB Slurm default, a job with a small ``--mem`` can OOM-kill its own stepds, and its processes then stay on the node after the job ends

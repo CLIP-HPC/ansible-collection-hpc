@@ -10,6 +10,14 @@ slurm_enable:
   slurmd: false
 
 slurm_reconfigure: false
+
+# Create the slurm user and group, set the version locks and install the
+# packages (tasks/packages.yml). Set to false on hosts whose image already has
+# them, e.g. at first boot from an image built with tasks_from: install.yml:
+# the role then makes no package manager call of its own. On the database
+# host (slurm_enable.database), geerlingguy.mysql still installs MariaDB.
+slurm_install_packages: true
+
 slurm_spool_dir: /var/spool/slurmd
 
 # Dynamic nodes (https://slurm.schedmd.com/dynamic_nodes.html): nodegroups

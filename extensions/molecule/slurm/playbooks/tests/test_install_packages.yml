@@ -18,8 +18,11 @@
           - slurm_pkglist is not defined
         fail_msg: "packages.yml ran although slurm_install_packages is false"
 
-    - name: Verify the slurmd topology fact was still read
+    # converge already wrote the fact, so check that the probe itself ran
+    - name: Verify the slurmd topology probe still ran
       ansible.builtin.assert:
         that:
+          - slurm_slurmd_topology_probe is defined
+          - slurm_slurmd_topology_probe is not skipped
           - ansible_local.slurmd_topology is defined
-        fail_msg: "install.yml skipped the slurmd topology fact"
+        fail_msg: "install.yml skipped the slurmd topology probe"

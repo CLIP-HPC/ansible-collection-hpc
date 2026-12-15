@@ -38,7 +38,7 @@ the ethtool ring sizes set by `clip.hpc.rocev2`, and leaves them pending.
 | `multirail_net_arp_filter` | `1` | `arp_filter`: only answer ARP on the interface the reply would be routed through. |
 | `multirail_net_rp_filter` | `2` | `rp_filter`: `2` (loose) drops packets from unroutable sources but accepts packets that arrive on a different rail than the reply would use. `1` (strict) drops them. |
 | `multirail_net_accept_local` | `1` | `accept_local`: accept packets with a local source address, needed for traffic between the rails of the same host. |
-| `multirail_nmcli_connection_prefix` | `cloud-init` on EL10, `System` otherwise | Prefix of the NetworkManager connection names (`<prefix> <interface>`), only used for an interface without an active connection. |
+| `multirail_nmcli_connection_prefix` | `cloud-init` | Prefix of the NetworkManager connection names (`<prefix> <interface>`), only used for an interface without an active connection. |
 | `multirail_verify` | `true` | Check the resulting routing with `ip route get` after applying the changes. Flushes the play's pending handlers first. |
 
 The sysctls are also set per interface because the kernel uses the higher of the `all` and the

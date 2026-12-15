@@ -48,7 +48,6 @@
           - slurm_ping_json.errors | length == 0
           - slurm_ping_json.pings[0].pinged == 'UP'
         fail_msg: "slurmrestd ping failed or reported down"
-      when: ansible_facts['distribution_major_version'] != "10"
 
     - name: Query slurmrestd jobs
       ansible.builtin.uri:
@@ -58,12 +57,10 @@
       register: slurm_jobs
       changed_when: false
       failed_when: slurm_jobs.status != 200
-      when: ansible_facts['distribution_major_version'] != "10"
 
     - name: Parse slurmrestd jobs response
       ansible.builtin.set_fact:
         slurm_jobs_json: "{{ slurm_jobs.json }}"
-      when: ansible_facts['distribution_major_version'] != "10"
 
     - name: Assert slurmrestd jobs response is healthy
       ansible.builtin.assert:
@@ -71,4 +68,3 @@
           - slurm_jobs_json.errors | length == 0
           - slurm_jobs_json.jobs | length > 0
         fail_msg: "slurmrestd jobs API returned errors or no jobs"
-      when: ansible_facts['distribution_major_version'] != "10"

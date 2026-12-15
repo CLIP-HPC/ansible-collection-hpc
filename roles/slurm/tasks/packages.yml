@@ -6,7 +6,6 @@
   ansible.builtin.include_tasks: users.yml
 
 - name: packages | Workaround for libjwt issue on RHEL10 (only needed for slurm REST API)
-  when: ansible_distribution_major_version == '10'
   tags: install
   block:
     - name: packages | Install python3-dnf-plugin-versionlock

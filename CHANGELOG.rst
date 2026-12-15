@@ -5,6 +5,13 @@ clip.hpc Release Notes
 .. contents:: Topics
 
 
+v3.27.0
+=======
+- **Breaking:** Drop support for EL9 (RHEL 9, AlmaLinux 9). The roles now support EL10 only; the ``rhel9`` Molecule scenarios of ``slurm``, ``doca`` and ``multirail`` are removed and the role metadata lists EL10 only. EL9 hosts are no longer tested and may break
+- multirail: **Breaking:** ``multirail_nmcli_connection_prefix`` now defaults to ``cloud-init`` and the legacy routing table block is removed from ``/usr/share/iproute2/rt_tables``, without an EL9 fallback (``System`` and ``/etc/iproute2/rt_tables``)
+- slurm: Pin ``libjwt`` below 2.x on every host that installs the packages, without checking the major release, since EL10 is the only supported one
+- slurm: Run the slurmrestd ``ping`` and ``jobs`` API checks of the Molecule scenario on EL10. They were skipped on EL10 and only ran on EL9, from before the ``libjwt`` pin
+
 v3.26.0
 =======
 - slurm: New variable ``slurm_install_packages`` (default ``true``). Set to ``false`` on hosts whose image already has the packages, such as a first boot from an image built with ``tasks_from: install.yml``: the role then skips the slurm user and group, the ``libjwt`` version lock and the package tasks, and makes no ``dnf`` call of its own; on the database host (``slurm_enable.database``), ``geerlingguy.mysql`` still installs MariaDB. These tasks moved from ``install.yml`` to ``packages.yml``; ``install.yml`` stays the entry point for the image build and keeps the slurmd topology probe and its local fact

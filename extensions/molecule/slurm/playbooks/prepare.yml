@@ -3,7 +3,7 @@
 - name: Install OS dependencies and lock SLURM version
   hosts: slurm
   vars:
-    role_slurm_version: 26.05.0-1.el{{ansible_distribution_major_version}}
+    role_slurm_version: 26.11.1-1.el{{ansible_distribution_major_version}}
   tasks:
 
       # due to https://github.com/geerlingguy/docker-rockylinux9-ansible/issues/6
@@ -26,14 +26,22 @@
           # - "{{ (ansible_distribution_major_version == '7') | ternary('policycoreutils-python', 'policycoreutils-python-utils') }}"
         state: installed
 
-    - name: Setup artifactory
-      vars:
-        os_distro: "{{ ((centos_release['content'] | b64decode).find('Stream') != -1) | ternary('stream', 'centos') }}"
+      # EPEL ships its own Slurm; a version missing from Satellite must fail
+      # instead of silently installing EPEL's build
+    - name: Exclude Slurm packages from EPEL
+      community.general.ini_file:
+        path: /etc/yum.repos.d/epel.repo
+        section: epel
+        option: excludepkgs
+        value: slurm*
+        mode: '0644'
+
+    - name: Setup Satellite Slurm repo
       ansible.builtin.yum_repository:
-        name: artifactory
-        description: Artifactory slurm RPM repo
+        name: satellite_slurm
+        description: Satellite Slurm RPM repo (CLIP-HPC/slurm-build)
         file: external_repos
-        baseurl: https://artifactory.imp.ac.at/localSLURM/{{ ansible_distribution | lower }}{{ ansible_distribution_major_version }}
+        baseurl: https://satellite.vbc.ac.at/pulp/content/CLIP_CBE/Library/custom/HPC/slurm_rhel{{ ansible_distribution_major_version }}/
         gpgcheck: false
 
     - name: Lock the version of slurm

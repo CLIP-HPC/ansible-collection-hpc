@@ -1,23 +1,26 @@
 ---
-# Users, version locks and packages: what the image build installs. Skipped
+# Users and packages: what the image build installs. Skipped
 # with slurm_install_packages: false on hosts whose image already has them.
 - name: packages | Create SLURM User and Group
   tags: install
   ansible.builtin.include_tasks: users.yml
 
-- name: packages | Workaround for libjwt issue on RHEL10 (only needed for slurm REST API)
+# Slurm >= 26.05 supports libjwt 2.x, and EL10 builds link libjwt.so.2, so
+# remove the libjwt 1.x lock that earlier releases of the role added.
+- name: packages | Check for the dnf versionlock list
   tags: install
-  block:
-    - name: packages | Install python3-dnf-plugin-versionlock
-      ansible.builtin.package:
-        name: python3-dnf-plugin-versionlock
-        state: present
+  ansible.builtin.stat:
+    path: /etc/dnf/plugins/versionlock.list
+  register: slurm_versionlock_list
 
-    - name: packages | Pin libjwt < 2.x.x (workaround for RHEL10 Slurm REST issue)
-      community.general.dnf_versionlock:
-        name:
-          - libjwt-0:1*
-          - libjwt-devel-0:1*
+- name: packages | Remove the libjwt 1.x version lock
+  tags: install
+  community.general.dnf_versionlock:
+    name:
+      - libjwt-0:1*
+      - libjwt-devel-0:1*
+    state: absent
+  when: slurm_versionlock_list.stat.exists
 
 - name: packages | Build host-specific list of required slurm packages
   tags: install

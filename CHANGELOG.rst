@@ -5,6 +5,11 @@ clip.hpc Release Notes
 .. contents:: Topics
 
 
+v3.28.0
+=======
+- slurm: Stop pinning ``libjwt`` below 2.x, and remove the ``libjwt-0:1*`` and ``libjwt-devel-0:1*`` version locks that earlier releases added, on hosts that have a dnf versionlock list. Slurm supports libjwt 2.x since 26.05 (SchedMD issue 50534: ``auth/jwt`` and ``auth/slurm`` no longer rely on ``jwt_decode()`` without a key, which libjwt 2.1.1 broke, or on libjwt's private base64 functions), and the CLIP-HPC/slurm-build EL10 RPMs link ``libjwt.so.2``, so the lock blocked installing them. The role doesn't update ``libjwt`` itself: the next ``dnf update``, or installing a Slurm build that needs ``libjwt.so.2``, does. Slurm below 26.05 needs libjwt 1.x for ``slurmrestd`` and ``auth/jwt``
+- slurm: The Molecule scenario installs Slurm 26.11.1 from the Satellite repo ``slurm_rhel10``, which CLIP-HPC/slurm-build publishes to, instead of Artifactory, and excludes ``slurm*`` from EPEL so a version missing from Satellite fails instead of installing EPEL's build
+
 v3.27.0
 =======
 - **Breaking:** Drop support for EL9 (RHEL 9, AlmaLinux 9). The roles now support EL10 only; the ``rhel9`` Molecule scenarios of ``slurm``, ``doca`` and ``multirail`` are removed and the role metadata lists EL10 only. EL9 hosts are no longer tested and may break

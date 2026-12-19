@@ -17,9 +17,17 @@
   check_mode: false
   tags: install
 
+# DOCA 3.6 ships neither ofed_info nor the /usr/src/ofa_kernel/default link: its
+# mlnx-ofa_kernel-dkms keeps the headers of each kernel in /usr/src/ofa_kernel/<arch>/<kernel>
+- name: Check for the OFED kernel headers
+  ansible.builtin.stat:
+    path: "/usr/src/ofa_kernel/{{ ansible_architecture }}"
+  register: beegfs_ofed_headers
+  tags: install
+
 - name: Determine if ofed is in use
   ansible.builtin.set_fact:
-    beegfs_ofed_installed: "{{ beegfs_ofed_info.rc == 0 }}"
+    beegfs_ofed_installed: "{{ beegfs_ofed_info.rc == 0 or beegfs_ofed_headers.stat.isdir | default(false) }}"
   tags: install
 
 - name: NVFS detection

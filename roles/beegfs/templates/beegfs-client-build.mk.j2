@@ -5,7 +5,8 @@
 # If using thirdparty OFED specify the path to the installation here.
 # Examples:
 {% if beegfs_ofed_installed %}
-OFED_INCLUDE_PATH=/usr/src/ofa_kernel/default/include
+# The OFED headers of the kernel DKMS builds for (KERNELRELEASE), which DOCA keeps per kernel
+OFED_INCLUDE_PATH=/usr/src/ofa_kernel/{{ ansible_architecture }}/$(KERNELRELEASE)/include
 {% else %}
 #OFED_INCLUDE_PATH=/usr/src/ofa_kernel/default/include
 {% endif %}
